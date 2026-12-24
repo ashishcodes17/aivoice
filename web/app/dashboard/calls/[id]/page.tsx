@@ -7,7 +7,8 @@ import { OutcomeCard } from "@/components/dashboard/outcome-card";
 import { Page, PageFallback } from "@/components/dashboard/page-header";
 import { Badge } from "@/components/ui/badge";
 import { requireOrg } from "@/lib/dashboard";
-import { duration, formatDateTime, rupees } from "@/lib/format";
+import { callStatus, duration, formatDateTime, rupees } from "@/lib/format";
+import { formatDid } from "@/lib/phone";
 import type { Call } from "@/lib/types";
 
 export const metadata = { title: "Call" };
@@ -42,10 +43,11 @@ async function Detail({ params }: { params: PageProps<"/dashboard/calls/[id]">["
   const call = callRes.data as unknown as Call;
   const lines = linesRes.data ?? [];
 
+  const status = callStatus(call);
   const facts = [
-    ["Direction", call.direction],
-    ["From", call.from_number ?? "—"],
-    ["To", call.to_number ?? "—"],
+    ["Direction", call.direction === "inbound" ? "Incoming" : "Outgoing"],
+    ["From", call.from_number ? formatDid(call.from_number) : "—"],
+    ["To", call.to_number ? formatDid(call.to_number) : "—"],
     ["Agent", call.agents?.name ?? "—"],
     ["Duration", duration(call.duration_seconds)],
     ["Cost", rupees(call.cost_paise)],
@@ -56,8 +58,8 @@ async function Detail({ params }: { params: PageProps<"/dashboard/calls/[id]">["
       <div>
         <div className="flex items-center gap-3">
           <h1 className="font-heading font-semibold text-2xl tracking-[-0.03em]">Call</h1>
-          <Badge variant="outline" className="capitalize">
-            {call.status}
+          <Badge variant={status.variant}>
+            {status.label}
           </Badge>
         </div>
         <p className="mt-1.5 text-muted-foreground text-sm">{formatDateTime(call.created_at)}</p>
@@ -67,7 +69,7 @@ async function Detail({ params }: { params: PageProps<"/dashboard/calls/[id]">["
         {facts.map(([k, v]) => (
           <div key={k} className="bg-card p-4">
             <dt className="text-muted-foreground text-xs">{k}</dt>
-            <dd className="mt-1 font-medium text-sm capitalize tabular-nums">{v}</dd>
+            <dd className="mt-1 font-medium text-sm tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>

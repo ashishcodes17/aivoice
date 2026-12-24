@@ -9,6 +9,9 @@ import { demoCalls } from "@/lib/demo-calls";
 import { cn } from "@/lib/utils";
 import { Accent, Section, SectionHeading } from "./section";
 
+// The agent template closest to each demo call.
+const TEMPLATE_FOR: Record<string, string> = { "emi-hi": "payment-reminder", "clinic-en": "appointment", "realty-te": "lead-qualification" };
+
 export function Demo() {
   const [id, setId] = useState(demoCalls[0].id);
   const [playing, setPlaying] = useState(false);
@@ -75,7 +78,7 @@ export function Demo() {
       />
 
       <div className="mx-auto mt-12 max-w-3xl">
-        <div role="tablist" aria-label="Use cases" className="grid gap-2 sm:grid-cols-2">
+        <div role="tablist" aria-label="Use cases" className="grid gap-2 sm:grid-cols-3">
           {demoCalls.map((c) => (
             <button
               key={c.id}
@@ -225,7 +228,7 @@ export function Demo() {
         </div>
 
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
-          <Button size="xl" render={<Link href={`/signup?usecase=${call.id}`} />}>
+          <Button size="xl" render={<Link href={`/signup?next=${encodeURIComponent(`/dashboard/agents/new?template=${TEMPLATE_FOR[call.id] ?? "appointment"}`)}`} />}>
             Build an agent like this
             <ArrowRightIcon />
           </Button>

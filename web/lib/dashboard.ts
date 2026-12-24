@@ -1,10 +1,13 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Once per request: the signed-in user and their (first) organization.
 // RLS limits the organizations query to orgs the user belongs to.
 export const getSession = cache(async () => {
+  // Supabase reads the clock as soon as its client exists, which Next.js rejects while prerendering.
+  await connection();
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");

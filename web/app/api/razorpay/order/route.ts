@@ -30,11 +30,13 @@ export async function POST(req: Request) {
   if (!membership) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const amountPaise = amountRupees * 100;
-  const order = await getRazorpay().orders.create({
-    amount: amountPaise,
-    currency: "INR",
-    notes: { org_id: orgId },
-  });
+  let order;
+  try {
+    order = await getRazorpay().orders.create({ amount: amountPaise, currency: "INR", notes: { org_id: orgId } });
+  } catch (e) {
+    console.error("[razorpay] order failed", e);
+    return NextResponse.json({ error: "Could not reach the payment provider. Please try again." }, { status: 502 });
+  }
 
   const { error } = await createAdminClient()
     .from("payments")

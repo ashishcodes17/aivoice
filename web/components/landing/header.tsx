@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 import { SolutionsMenu } from "./solutions-menu";
 
 const links = [
@@ -28,13 +29,14 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <Button variant="ghost" className="rounded-full text-[#16162a]" render={<Link href="/login" />}>
             Sign in
           </Button>
           <Button className="rounded-full border-transparent bg-[#16162a] text-white shadow-none hover:bg-[#16162a]/90" render={<Link href="/signup" />}>
             Get started
           </Button>
+          <MobileMenu links={links} />
         </div>
       </div>
     </header>

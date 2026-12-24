@@ -50,12 +50,12 @@ export function WhatsappForm({ agents, webhookUrl }: { agents: { value: string; 
         </Field>
         <Field>
           <FieldLabel>Display number (optional)</FieldLabel>
-          <Input name="display_number" placeholder="+91 98765 43210" />
+          <Input name="display_number" autoComplete="off" placeholder="+91 98765 43210" />
           <FieldDescription>Only shown in this dashboard.</FieldDescription>
         </Field>
         <Field className="sm:col-span-2">
           <FieldLabel>Access token</FieldLabel>
-          <Input name="access_token" type="password" required autoComplete="off" placeholder="EAAG..." />
+          <Input name="access_token" type="password" required autoComplete="new-password" placeholder="EAAG..." />
           <FieldDescription>Stored on the server only; it is never shown again.</FieldDescription>
         </Field>
         <Field>

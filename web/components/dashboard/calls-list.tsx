@@ -6,12 +6,10 @@ import { ArrowDownLeftIcon, ArrowUpRightIcon, ChevronRightIcon, ClockIcon, Phone
 import { Badge } from "@/components/ui/badge";
 import { OutcomeBadge } from "@/components/dashboard/outcome-card";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { duration, rupees } from "@/lib/format";
+import { callStatus, duration, rupees } from "@/lib/format";
 import { formatDid } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import type { Call } from "@/lib/types";
-
-const statusVariant = { initiated: "outline", answered: "info", ended: "secondary", completed: "success", failed: "error" } as const;
 
 const DIRECTIONS = [
   { value: "all", label: "All" },
@@ -21,6 +19,7 @@ const DIRECTIONS = [
 const STATUSES = [
   { value: "all", label: "Any status" },
   { value: "completed", label: "Completed" },
+  { value: "missed", label: "Not answered" },
   { value: "failed", label: "Failed" },
 ] as const;
 
@@ -52,7 +51,7 @@ export function CallsList({ calls }: { calls: Call[] }) {
     return calls.filter(
       (c) =>
         (direction === "all" || c.direction === direction) &&
-        (status === "all" || c.status === status) &&
+        (status === "all" || callStatus(c).key === status) &&
         (!text || (q && `${c.from_number}${c.to_number}`.includes(q)) || (c.agents?.name ?? "").toLowerCase().includes(text)),
     );
   }, [calls, direction, status, query]);
@@ -106,7 +105,7 @@ export function CallsList({ calls }: { calls: Call[] }) {
             </button>
           ))}
         </div>
-        <div role="tablist" aria-label="Status" className="flex gap-1 rounded-full bg-muted p-1">
+        <div role="tablist" aria-label="Status" className="flex max-w-full gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-muted p-1">
           {STATUSES.map((d) => (
             <button
               key={d.value}
@@ -160,8 +159,8 @@ export function CallsList({ calls }: { calls: Call[] }) {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-[3.375rem] sm:flex-nowrap sm:gap-x-4 sm:pl-0">
                         <span className="sm:flex sm:w-40 sm:justify-end">{c.metadata?.outcome && <OutcomeBadge outcome={c.metadata.outcome} />}</span>
-                        <Badge variant={statusVariant[c.status]} className="capitalize">
-                          {c.status}
+                        <Badge variant={callStatus(c).variant}>
+                          {callStatus(c).label}
                         </Badge>
                         <span className="text-sm tabular-nums sm:w-16 sm:text-right">{duration(c.duration_seconds)}</span>
                         <span className="text-muted-foreground text-sm tabular-nums sm:w-16 sm:text-right">{rupees(c.cost_paise)}</span>

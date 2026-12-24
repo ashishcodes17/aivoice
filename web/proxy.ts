@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { safeNext } from "@/lib/safe-next";
 
 // Refreshes the Supabase session cookie and gates /dashboard behind login.
 export async function proxy(request: NextRequest) {
@@ -23,11 +24,21 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
 
+  // getUser() may have refreshed the session. Carry the new cookies on a redirect too, or the browser
+  // keeps a used-up refresh token and is signed out.
+  const redirect = (to: URL) => {
+    const r = NextResponse.redirect(to);
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+
   if (!data.user && pathname.startsWith("/dashboard")) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const login = new URL("/login", request.url);
+    if (pathname !== "/dashboard") login.searchParams.set("next", pathname + request.nextUrl.search);
+    return redirect(login);
   }
   if (data.user && (pathname === "/login" || pathname === "/signup")) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
   }
   return response;
 }

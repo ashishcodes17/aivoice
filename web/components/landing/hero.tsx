@@ -26,7 +26,7 @@ export function Hero() {
             <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-2 py-0.5 font-medium text-white text-xs">
               <SparklesIcon className="size-3" /> New
             </span>
-            Hear a real agent on a call
+            Hear a sample call
             <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </a>
 

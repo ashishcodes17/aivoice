@@ -45,8 +45,8 @@ export function NumberForm({ agents }: { agents: { value: string; label: string 
       <div className="space-y-4">
         <Field>
           <FieldLabel>Phone number</FieldLabel>
-          <Input name="did_number" required inputMode="tel" placeholder="919876543210" />
-          <FieldDescription>With country code, digits only.</FieldDescription>
+          <Input name="did_number" required inputMode="tel" placeholder="98765 43210" />
+          <FieldDescription>Your Indian number, with or without +91.</FieldDescription>
         </Field>
         <Field>
           <FieldLabel>Agent</FieldLabel>

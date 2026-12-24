@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/dashboard";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { parseIndianMobile } from "@/lib/phone";
+import { normalizeDid, parseIndianMobile } from "@/lib/phone";
 import { buyNumber, listAvailableNumbers, placeCall } from "@/lib/voicelink";
 import { NUMBER_PRICE_PAISE, PURCHASES_PER_ORG_PER_DAY, maxProviderCostRupees, purchasesEnabled } from "@/lib/numbers";
 import { TEST_DID, TEST_LIMITS, TEST_NUMBER_ID, isTestDid } from "@/lib/test-number";
@@ -94,18 +94,22 @@ export async function saveAgent(_prev: ActionState, formData: FormData): Promise
   };
 
   // RLS also enforces org membership; org_id comes from the session, never the form.
-  const { error } = id
-    ? await supabase.from("agents").update(row).eq("id", id).eq("org_id", org.id)
-    : await supabase.from("agents").insert({ ...row, org_id: org.id });
-  if (error) return { error: error.message };
+  const saved = id
+    ? await supabase.from("agents").update(row).eq("id", id).eq("org_id", org.id).select("id").maybeSingle()
+    : await supabase.from("agents").insert({ ...row, org_id: org.id }).select("id").maybeSingle();
+  if (saved.error) return { error: saved.error.message };
+  if (!saved.data) return { error: "That agent was not found. It may have been deleted." };
 
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard/agents");
+  // Stay in the builder: after creating or saving, the next thing people do is test the agent.
+  if (id) return { message: "Saved" };
+  redirect(`/dashboard/agents/${saved.data.id}`);
 }
 
 export async function deleteAgent(id: string) {
   const { supabase, org } = await requireOrg();
-  await supabase.from("agents").delete().eq("id", id).eq("org_id", org.id);
+  const { error } = await supabase.from("agents").delete().eq("id", id).eq("org_id", org.id);
+  if (error) throw new Error(error.message);
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/agents");
 }
@@ -113,8 +117,8 @@ export async function deleteAgent(id: string) {
 const NumberSchema = z.object({
   did_number: z
     .string()
-    .transform((v) => v.replace(/\D/g, ""))
-    .pipe(z.string().min(10, "Enter the full phone number, including country code.").max(15)),
+    .transform(normalizeDid)
+    .pipe(z.string().min(10, "Enter the full phone number, for example 98765 43210.").max(15)),
   agent_id: z.string().uuid("Choose an agent for this number."),
 });
 
@@ -126,6 +130,10 @@ export async function addNumber(_prev: ActionState, formData: FormData): Promise
   if (isTestDid(parsed.data.did_number)) return { error: "That is the shared test number, so it can't be connected to an agent." };
 
   const { supabase, org } = await requireOrg();
+  // Older rows may hold the same number without its country code, which the unique index cannot see.
+  const did = parsed.data.did_number;
+  const { data: taken } = await createAdminClient().from("phone_numbers").select("id").in("did_number", [did, did.slice(-10)]).limit(1);
+  if (taken?.length) return { error: "That number is already connected to an agent." };
   const { error } = await supabase.from("phone_numbers").insert({ ...parsed.data, org_id: org.id });
   if (error) {
     return { error: error.code === "23505" ? "That number is already connected to an agent." : error.message };
@@ -139,7 +147,8 @@ export async function removeNumber(id: string) {
   // A rented number is paid for, so it is cancelled (see cancelRental), not simply deleted.
   const { data: row } = await supabase.from("phone_numbers").select("source").eq("id", id).eq("org_id", org.id).maybeSingle();
   if (row?.source === "purchased") return;
-  await supabase.from("phone_numbers").delete().eq("id", id).eq("org_id", org.id);
+  const { error } = await supabase.from("phone_numbers").delete().eq("id", id).eq("org_id", org.id);
+  if (error) throw new Error(error.message);
   revalidatePath("/dashboard", "layout");
 }
 

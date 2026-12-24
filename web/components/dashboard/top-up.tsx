@@ -60,7 +60,7 @@ export function TopUp({ orgId, balancePaise = 0 }: { orgId: string; balancePaise
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orgId, amountRupees: amount }),
       });
-      const order = await res.json();
+      const order = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(order.error ?? "Could not start the payment.");
       await loadCheckout();
       new window.Razorpay!({
@@ -70,7 +70,7 @@ export function TopUp({ orgId, balancePaise = 0 }: { orgId: string; balancePaise
         order_id: order.orderId,
         name: "Lynksy",
         description: "Wallet top-up",
-        theme: { color: "#262626" },
+        theme: { color: "#4f46e5" },
         handler: () => {
           setDone(true);
           setBusy(false);

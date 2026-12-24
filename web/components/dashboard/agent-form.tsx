@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { Fragment, startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircleIcon, BracesIcon, CheckCircle2Icon, CircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, PauseIcon, PencilIcon, Trash2Icon, PlayIcon, EllipsisIcon, LanguagesIcon, PhoneIcon, PlusIcon, SettingsIcon, TypeIcon, WrenchIcon, XIcon, type LucideIcon } from "lucide-react";
@@ -358,7 +359,7 @@ function SectionBlock({
   );
 }
 
-export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { agent?: Agent; template?: AgentTemplate; dangerZone?: React.ReactNode; testNumbers?: { value: string; label: string }[] }) {
+export function AgentForm({ agent, template, dangerZone, testNumbers = [], linkedNumbers = 0, canTest = true }: { agent?: Agent; template?: AgentTemplate; dangerZone?: React.ReactNode; testNumbers?: { value: string; label: string }[]; linkedNumbers?: number; /** False when the wallet cannot pay for a test call. */ canTest?: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(saveAgent, {});
   const v = agent ?? (template
     ? { ...defaults, name: template.agentName, language: template.language, first_message: template.first_message, system_prompt: template.system_prompt }
@@ -374,6 +375,18 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
   );
   const [nextId, setNextId] = useState(rows.length);
   const [dirty, setDirty] = useState(false);
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (state.message) setDirty(false);
+  }
+  // Warn before a reload or closed tab throws away edits.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [testOpen, setTestOpen] = useState(false);
   const [name, setName] = useState(v.name);
   const sample = useRef<HTMLAudioElement | null>(null);
@@ -473,10 +486,15 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
               aria-label="Agent name"
               className="min-w-0 flex-1 truncate rounded-md bg-transparent px-1.5 py-1 font-medium text-sm outline-none placeholder:text-muted-foreground hover:bg-muted/50 focus:bg-background focus:ring-4 focus:ring-primary/15 sm:w-56 sm:flex-none"
             />
-            <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground text-xs sm:inline">v1 · {agent ? "Live" : "Draft"}</span>
+            <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground text-xs sm:inline">{!agent ? "Draft" : linkedNumbers ? `Live on ${linkedNumbers} number${linkedNumbers === 1 ? "" : "s"}` : "Not connected"}</span>
             {dirty && (
               <span className="mr-1 hidden items-center gap-1.5 text-muted-foreground text-xs md:flex">
                 <span className="size-1.5 rounded-full bg-warning" /> Unsaved changes
+              </span>
+            )}
+            {!dirty && state.message && (
+              <span role="status" className="mr-1 flex items-center gap-1 text-success-foreground text-xs">
+                <CheckIcon className="size-3.5" /> {state.message}
               </span>
             )}
             {agent && (
@@ -541,7 +559,7 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
                   <p className="mt-0.5 text-muted-foreground text-sm">The first thing the agent says when a call connects.</p>
                 </div>
                 <span className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-muted-foreground text-sm" title="Set the agent's language in Settings">
-                  <LanguagesIcon className="size-4" /> {LANGUAGES.find((l) => l.value === v.language)?.label ?? "Language"}
+                  <LanguagesIcon className="size-4" /> {LANGUAGES.find((l) => l.value === language)?.label ?? "Language"}
                 </span>
               </div>
               <div className="mt-3 rounded-xl border border-transparent bg-muted/40 transition-colors focus-within:border-primary/30">
@@ -637,7 +655,7 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
                       aria-label="Variable name"
                       placeholder="serviceProviderName"
                       className="font-mono"
-                      onChange={(e) => setRows((all) => all.map((x) => (x.id === r.id ? { ...x, name: e.target.value.replace(/[^\w]/g, "") } : x)))}
+                      onChange={(e) => setRows((all) => all.map((x) => (x.id === r.id ? { ...x, name: e.target.value.replace(/[^\w]/g, "").replace(/^\d+/, "") } : x)))}
                     />
                     <Input
                       value={r.value}
@@ -744,6 +762,11 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
                   </span>
                 )}
               </div>
+              {agent && !picked && voicesFor(language).length > 0 && (
+                <p className="mb-4 rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-sm">
+                  This agent uses an older voice{voice.voice ? ` (${voice.voice})` : ""} that is no longer in the list. It keeps working until you pick a new one.
+                </p>
+              )}
               <VoicePicker key={language} language={language} voice={voice.voice} provider={voice.provider} onPick={(c) => pickVoice(c)} />
               {voice.provider === "sarvam" && (
                 <div className="mt-5 border-t pt-5">
@@ -851,9 +874,19 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [] }: { a
         <DialogPopup>
           <DialogHeader>
             <DialogTitle>Test {agent.name}</DialogTitle>
-            <DialogDescription>Enter your phone number and this agent will ring it, so you can hear how it sounds. The test number is free to use with your test credit. Calls last up to 3 minutes.{dirty ? " The call uses the last saved version, so save first to hear your changes." : ""}</DialogDescription>
+            <DialogDescription>Enter your phone number and this agent will ring it, so you can hear how it sounds. Test calls are paid from your free credit or wallet. Calls last up to 3 minutes.{dirty ? " The call uses the last saved version, so save first to hear your changes." : ""}</DialogDescription>
           </DialogHeader>
           <DialogPanel>
+            {!canTest && (
+              <Alert variant="warning" className="mb-4">
+                <AlertCircleIcon />
+                <AlertDescription>
+                  <span>
+                    Your wallet can&apos;t cover a test call. <Link href="/dashboard/wallet" className="font-medium text-foreground underline underline-offset-4">Add funds</Link> first.
+                  </span>
+                </AlertDescription>
+              </Alert>
+            )}
             <CallbackForm numbers={testNumbers} agents={[]} fixedAgentId={agent.id} />
           </DialogPanel>
         </DialogPopup>

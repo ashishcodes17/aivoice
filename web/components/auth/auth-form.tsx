@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AlertCircleIcon, EyeIcon, EyeOffIcon, MailCheckIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/browser";
 
 type Mode = "login" | "signup";
@@ -48,6 +49,9 @@ function friendlyError(message: string, mode: Mode) {
 export function AuthForm({ mode }: { mode: Mode }) {
   const c = copy[mode];
   const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const keepNext = next === "/dashboard" ? "" : `?next=${encodeURIComponent(next)}`;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,7 +84,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         return setError(friendlyError(error.message, mode));
       }
     }
-    router.push("/dashboard");
+    router.push(next);
     router.refresh();
   }
 
@@ -117,14 +121,21 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Field>
 
         <Field>
-          <FieldLabel>Password</FieldLabel>
+          <div className="flex w-full items-center justify-between gap-2">
+            <FieldLabel>Password</FieldLabel>
+            {mode === "login" && (
+              <Link href="/forgot-password" className="text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline">
+                Forgot password?
+              </Link>
+            )}
+          </div>
           <InputGroup>
             <InputGroupInput
               name="password"
               type={show ? "text" : "password"}
               size="lg"
               required
-              minLength={8}
+              minLength={mode === "signup" ? 8 : undefined}
               autoComplete={c.passwordAutocomplete}
               placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
             />
@@ -149,7 +160,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <p className="mt-8 text-center text-muted-foreground text-sm">
         {c.switchText}{" "}
-        <Link href={c.switchHref} className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href={c.switchHref + keepNext} className="font-medium text-foreground underline-offset-4 hover:underline">
           {c.switchLink}
         </Link>
       </p>

@@ -62,7 +62,7 @@ async function AgentList() {
         const voice = findVoice(a.tts_provider, a.tts_voice ?? "", a.language)?.label ?? a.tts_voice ?? "Default voice";
         const linked = numberCount.get(a.id) ?? 0;
         return (
-          <li key={a.id}>
+          <li key={a.id} className="min-w-0">
             <Link
               href={`/dashboard/agents/${a.id}`}
               className="group flex h-full flex-col rounded-2xl border bg-card p-5 shadow-black/[0.03] shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"

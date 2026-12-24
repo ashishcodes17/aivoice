@@ -42,9 +42,9 @@ async function Wallet() {
   const spent = rows.filter((r) => r.amount_paise < 0).reduce((s, r) => s - r.amount_paise, 0);
   const state =
     balance < 0
-      ? { label: "Overdrawn", pill: "bg-destructive/10 text-destructive-foreground", amount: "text-destructive-foreground", strip: "border-destructive/25 bg-destructive/5", stripIcon: "text-destructive-foreground", message: `You owe ${rupees(-balance)}. Agents can't answer calls until you top up.`, icon: AlertTriangleIcon, action: true }
+      ? { label: "Overdrawn", pill: "bg-destructive/10 text-destructive-foreground", amount: "text-destructive-foreground", strip: "border-destructive/25 bg-destructive/5", stripIcon: "text-destructive-foreground", message: `You owe ${rupees(-balance)}. Test calls are paused until you top up.`, icon: AlertTriangleIcon, action: true }
       : balance < LOW_PAISE
-        ? { label: "Running low", pill: "bg-warning/15 text-warning-foreground", amount: "text-foreground", strip: "border-warning/30 bg-warning/10", stripIcon: "text-warning-foreground", message: "Top up soon so your agents keep answering calls.", icon: AlertTriangleIcon, action: true }
+        ? { label: "Running low", pill: "bg-warning/15 text-warning-foreground", amount: "text-foreground", strip: "border-warning/30 bg-warning/10", stripIcon: "text-warning-foreground", message: "Top up soon to avoid interruptions.", icon: AlertTriangleIcon, action: true }
         : { label: "Healthy", pill: "bg-success/10 text-success-foreground", amount: "text-foreground", strip: "", stripIcon: "", message: "", icon: CheckCircle2Icon, action: false };
 
   return (

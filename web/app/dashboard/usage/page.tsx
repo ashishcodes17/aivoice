@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { BarChart3Icon, ClockIcon, PhoneCallIcon, WalletIcon } from "lucide-react";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -6,6 +7,7 @@ import { RangeTabs } from "@/components/dashboard/range-tabs";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { StatCard, type Trend } from "@/components/dashboard/stat-card";
 import { CallsChart, MessagesChart, SpendChart } from "@/components/dashboard/usage-charts";
+import { Button } from "@/components/ui/button";
 import { requireOrg } from "@/lib/dashboard";
 import { duration } from "@/lib/format";
 import { lastDays, parseRange, rangeStart, summarize, type CallRow, type MessageRow } from "@/lib/usage";
@@ -38,7 +40,7 @@ function ChartCard({ title, description, total, children }: { title: string; des
 }
 
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-const change = (now: number, before: number, label: string, neutral = false): Trend => ({ percent: before ? Math.round(((now - before) / before) * 100) : null, label, neutral });
+const change = (now: number, before: number, label: string, neutral = false): Trend => ({ percent: before && now ? Math.round(((now - before) / before) * 100) : null, label, neutral });
 
 async function Usage({ searchParams }: { searchParams: PageProps<"/dashboard/usage">["searchParams"] }) {
   const days = parseRange((await searchParams).range);
@@ -80,7 +82,13 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/dashboard/usa
       </section>
 
       {totals.calls === 0 && totals.messages === 0 ? (
-        <EmptyState icon={BarChart3Icon} title="No activity in this period" description="Charts appear here once your agents take calls." />
+        <EmptyState icon={BarChart3Icon} title="No activity in this period" description="Charts appear here once your agents take calls.">
+          {days < 90 && (
+            <Button variant="outline" render={<Link href="/dashboard/usage?range=90" />}>
+              See the last 90 days
+            </Button>
+          )}
+        </EmptyState>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <ChartCard title="Calls per day" description="Inbound and outbound." total={`${totals.calls} calls`}>

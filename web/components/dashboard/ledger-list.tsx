@@ -60,7 +60,7 @@ export function LedgerList({ entries }: { entries: LedgerEntry[] }) {
                   <p className="truncate font-medium text-sm">{k.label}</p>
                   <p className="truncate text-muted-foreground text-xs">
                     {formatDateTime(e.created_at)}
-                    {e.note && !gift ? ` · ${e.note}` : ""}
+                    {e.note && !gift && e.note !== k.label ? ` · ${e.note}` : ""}
                   </p>
                 </div>
                 <p className={cn("shrink-0 font-medium tabular-nums", e.amount_paise > 0 ? "text-success-foreground" : "text-foreground")}>

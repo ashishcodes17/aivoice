@@ -11,7 +11,7 @@ import { CancelRental } from "@/components/dashboard/cancel-rental";
 import { RentNumber } from "@/components/dashboard/rent-number";
 import { cancelRental, keepRental, removeNumber } from "@/app/dashboard/actions";
 import { NUMBER_PRICE_LABEL, purchasesEnabled } from "@/lib/numbers";
-import { TEST_CREDIT_PAISE, TEST_DID_DISPLAY } from "@/lib/test-number";
+import { isTestDid, TEST_CREDIT_PAISE, TEST_DID_DISPLAY } from "@/lib/test-number";
 import { listAvailableNumbers } from "@/lib/voicelink";
 import { rupees } from "@/lib/format";
 import { requireOrg } from "@/lib/dashboard";
@@ -102,6 +102,7 @@ async function Numbers({ searchParams }: { searchParams: PageProps<"/dashboard/n
                               : `Rented · ${rupees(n.monthly_fee_paise)}/month · renews ${endsOn}`
                           : `Connected ${formatDateTime(n.created_at)}`}
                       </p>
+                      {isTestDid(n.did_number) && <p className="mt-1 text-warning-foreground text-xs">This is the shared test line, not your own number. You can disconnect it.</p>}
                     </div>
                   </div>
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-end">

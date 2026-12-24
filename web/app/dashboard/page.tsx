@@ -42,13 +42,14 @@ async function Overview() {
   const since = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString();
   const count = { count: "exact", head: true } as const;
 
-  const [balance, agents, agentList, numbers, callCount, callRows] = await Promise.all([
+  const [balance, agents, agentList, numbers, callCount, callRows, everCalled] = await Promise.all([
     supabase.from("wallet_balances").select("balance_paise").eq("org_id", org.id).maybeSingle(),
     supabase.from("agents").select("id", count).eq("org_id", org.id),
     supabase.from("agents").select("id, name, language").eq("org_id", org.id).order("created_at", { ascending: false }).limit(4),
     supabase.from("phone_numbers").select("id", count).eq("org_id", org.id),
     supabase.from("calls").select("id", count).eq("org_id", org.id).gte("created_at", since),
     supabase.from("calls").select("duration_seconds, created_at").eq("org_id", org.id).gte("created_at", since).limit(5000),
+    supabase.from("calls").select("id", count).eq("org_id", org.id),
   ]);
 
   const rows = callRows.data ?? [];
@@ -80,7 +81,7 @@ async function Overview() {
   const steps = [
     { done: agentCount > 0, title: "Build a voice agent", body: "Describe what it should do, pick a language and voice. About 2 min.", href: "/dashboard/agents/new", cta: "Build your voice agent" },
     { done: numberCount > 0, title: "Connect a phone number", body: "Point a phone number at your agent.", href: "/dashboard/numbers", cta: "Add number" },
-    { done: (callCount.count ?? 0) > 0, title: "Take your first call", body: "Open an agent and press Test agent, or call your number. Calls show up with transcripts.", href: "/dashboard/agents", cta: "Test an agent" },
+    { done: (everCalled.count ?? 0) > 0, title: "Take your first call", body: "Open an agent and press Test agent, or call your number. Calls show up with transcripts.", href: "/dashboard/agents", cta: "Test an agent" },
   ];
   const onboarding = steps.some((s) => !s.done);
 
@@ -95,7 +96,9 @@ async function Overview() {
             <p className="mt-2 max-w-md text-muted-foreground text-sm sm:text-base">
               {(callCount.count ?? 0) > 0
                 ? `${thisWeek} ${thisWeek === 1 ? "call" : "calls"} this week and ${minutes} minutes of talk time in the last 30 days.`
-                : "Your agents are ready when you are. Build one, connect a number and take your first call."}
+                : agentCount > 0
+                  ? "No calls in the last 30 days. Test an agent to hear how it sounds."
+                  : "Build an agent, connect a number and take your first call."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -113,7 +116,7 @@ async function Overview() {
         <Link href="/dashboard/wallet" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm transition-colors hover:bg-warning/15">
           <span>
             <span className="font-medium">{balancePaise < 0 ? "Your wallet is overdrawn." : "Your wallet is running low."}</span>{" "}
-            <span className="text-muted-foreground">Agents stop answering when the balance runs out.</span>
+            <span className="text-muted-foreground">{balancePaise < 0 ? "Test calls are paused until you top up." : "Top up soon to avoid interruptions."}</span>
           </span>
           <span className="flex items-center gap-1 font-medium">
             Top up <ArrowRightIcon className="size-4" />
@@ -122,7 +125,7 @@ async function Overview() {
       )}
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Wallet balance" value={rupees(balancePaise)} hint={low ? "Top up soon" : "Ready for calls"} href="/dashboard/wallet" icon={WalletIcon} />
+        <StatCard label="Wallet balance" value={rupees(balancePaise)} hint={balancePaise < 0 ? "Overdrawn" : low ? "Top up soon" : "Ready for calls"} href="/dashboard/wallet" icon={WalletIcon} />
         <StatCard label="Calls" value={String(callCount.count ?? 0)} hint="Last 30 days" trend={callTrend} href="/dashboard/calls" icon={PhoneCallIcon} />
         <StatCard label="Talk time" value={`${minutes} min`} hint={avg ? `About ${Math.floor(avg / 60)}m ${String(avg % 60).padStart(2, "0")}s per call` : "Last 30 days"} icon={ClockIcon} />
         <StatCard label="Agents" value={String(agentCount)} hint={`${numberCount} connected number${numberCount === 1 ? "" : "s"}`} href="/dashboard/agents" icon={BotIcon} />
@@ -131,6 +134,7 @@ async function Overview() {
       <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { href: "/dashboard/agents", label: "Test an agent", icon: PhoneIcon },
+          { href: "/dashboard/numbers", label: "Connect a number", icon: PhoneCallIcon },
           { href: "/dashboard/voices", label: "Browse voices", icon: AudioLinesIcon },
           { href: "/dashboard/usage", label: "Usage & reports", icon: BarChart3Icon },
         ].map(({ href, label, icon: Icon }) => (
