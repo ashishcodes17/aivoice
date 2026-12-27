@@ -28,13 +28,13 @@ export type CallRow = {
   direction: "inbound" | "outbound";
   duration_seconds: number;
   cost_paise: number;
-  agents: { name: string } | null;
+  agents: { id: string; name: string } | null;
 };
 export type MessageRow = { created_at: string; direction: "inbound" | "outbound" };
 
 export type CallDay = { day: string; inbound: number; outbound: number; minutes: number; spend: number };
 export type MessageDay = { day: string; customers: number; agent: number };
-export type AgentUsage = { name: string; calls: number; minutes: number; spend: number };
+export type AgentUsage = { id: string; name: string; calls: number; minutes: number; spend: number };
 
 export function summarize(days: string[], calls: CallRow[], messages: MessageRow[]) {
   const callDays = new Map<string, CallDay>(days.map((day) => [day, { day, inbound: 0, outbound: 0, minutes: 0, spend: 0 }]));
@@ -48,11 +48,12 @@ export function summarize(days: string[], calls: CallRow[], messages: MessageRow
     d.minutes += c.duration_seconds / 60;
     d.spend += c.cost_paise / 100;
     const name = c.agents?.name ?? "Deleted agent";
-    const a = agents.get(name) ?? { name, calls: 0, minutes: 0, spend: 0 };
+    const id = c.agents?.id ?? "deleted";
+    const a = agents.get(id) ?? { id, name, calls: 0, minutes: 0, spend: 0 };
     a.calls += 1;
     a.minutes += c.duration_seconds / 60;
     a.spend += c.cost_paise / 100;
-    agents.set(name, a);
+    agents.set(id, a);
   }
   for (const m of messages) {
     const d = messageDays.get(dayKey(Date.parse(m.created_at)));

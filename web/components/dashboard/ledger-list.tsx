@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowDownLeftIcon, ArrowUpRightIcon, PhoneCallIcon, RotateCcwIcon, GiftIcon, HashIcon, SlidersHorizontalIcon, WalletIcon } from "lucide-react";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { Segmented } from "@/components/dashboard/segmented";
+import { Button } from "@/components/ui/button";
 import { formatDateTime, rupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { LedgerEntry } from "@/lib/types";
@@ -21,32 +23,30 @@ const FILTERS = [
   { value: "out", label: "Usage" },
 ] as const;
 
+const FIRST = 10;
+
 export function LedgerList({ entries }: { entries: LedgerEntry[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("all");
+  const [all, setAll] = useState(false);
   const shown = entries.filter((e) => filter === "all" || (filter === "in" ? e.amount_paise > 0 : e.amount_paise < 0));
 
   return (
-    <section className="space-y-3">
+    <section className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading font-semibold text-base tracking-tight">Transactions</h2>
-        <div role="tablist" aria-label="Filter transactions" className="flex gap-1 rounded-full bg-muted p-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              role="tab"
-              aria-selected={filter === f.value}
-              onClick={() => setFilter(f.value)}
-              className={cn("cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition-colors", filter === f.value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <h2 className="font-heading font-semibold text-lg tracking-tight">Transactions</h2>
+        <Segmented
+          label="Filter transactions"
+          items={FILTERS}
+          value={filter}
+          onChange={(v) => {
+            setFilter(v);
+            setAll(false);
+          }}
+        />
       </div>
       {shown.length ? (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
-          {shown.map((e) => {
+          {shown.slice(0, all ? undefined : FIRST).map((e) => {
             // The free credit is stored as an adjustment with a fixed note; show it for what it is.
             const gift = e.kind === "adjustment" && e.note === "Free test credit";
             const k = gift ? { label: "Free test credit", icon: GiftIcon, tone: "bg-success/10 text-success-foreground" } : KIND[e.kind];
@@ -74,7 +74,14 @@ export function LedgerList({ entries }: { entries: LedgerEntry[] }) {
       ) : (
         <EmptyState icon={WalletIcon} title="No transactions" description={entries.length ? "Nothing matches this filter." : "Top-ups and per-minute call charges will appear here."} />
       )}
-      {entries.length >= 50 && <p className="text-center text-muted-foreground text-xs">Showing the latest 50 transactions.</p>}
+      {!all && shown.length > FIRST && (
+        <div className="flex justify-center pt-1">
+          <Button variant="outline" onClick={() => setAll(true)}>
+            Show {shown.length - FIRST} more
+          </Button>
+        </div>
+      )}
+      {all && entries.length >= 50 && <p className="text-center text-muted-foreground text-xs">Showing the latest 50 transactions.</p>}
     </section>
   );
 }

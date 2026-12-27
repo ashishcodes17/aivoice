@@ -21,7 +21,7 @@ export function AgentAvatar({ seed, className }: { seed: string; className?: str
   ];
 
   return (
-    <span aria-hidden className={cn("relative isolate inline-block size-10 shrink-0 overflow-hidden rounded-full", className)} style={{ background: c(spread / 2, 78) }}>
+    <span aria-hidden className={cn("relative isolate block size-10 shrink-0 overflow-hidden rounded-full", className)} style={{ background: c(spread / 2, 78) }}>
       {blobs.map((b, i) => (
         <span
           key={i}

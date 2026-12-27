@@ -15,7 +15,7 @@ export function Breadcrumbs() {
   const parts = usePathname().split("/").filter(Boolean).slice(1);
   const crumbs = parts.map((p, i) => ({
     href: "/dashboard/" + parts.slice(0, i + 1).join("/"),
-    label: i === 0 ? (TITLES[p] ?? p[0].toUpperCase() + p.slice(1)) : p === "new" ? "New" : "Details",
+    label: i === 0 ? (TITLES[p] ?? p[0].toUpperCase() + p.slice(1)) : p === "new" ? "New" : parts[0] === "agents" ? "Edit" : "Details",
   }));
   // The page title is the section itself on a top-level page, so Overview is just "Overview".
   const trail = crumbs.length ? crumbs : [{ href: "/dashboard", label: "Overview" }];

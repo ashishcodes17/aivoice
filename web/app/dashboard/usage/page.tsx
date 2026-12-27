@@ -6,7 +6,8 @@ import { Page, PageFallback, PageHeader } from "@/components/dashboard/page-head
 import { RangeTabs } from "@/components/dashboard/range-tabs";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { StatCard, type Trend } from "@/components/dashboard/stat-card";
-import { CallsChart, MessagesChart, SpendChart } from "@/components/dashboard/usage-charts";
+import { CallsChart, SpendChart } from "@/components/dashboard/usage-charts";
+import { Panel } from "@/components/dashboard/panel";
 import { Button } from "@/components/ui/button";
 import { requireOrg } from "@/lib/dashboard";
 import { duration } from "@/lib/format";
@@ -24,18 +25,11 @@ export default function UsagePage({ searchParams }: PageProps<"/dashboard/usage"
   );
 }
 
-function ChartCard({ title, description, total, children }: { title: string; description: string; total?: string; children: React.ReactNode }) {
+function ChartCard({ title, description, total, className, children }: { title: string; description: string; total?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border bg-card p-4 shadow-black/[0.03] shadow-xs sm:p-6">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-heading font-semibold text-base tracking-tight">{title}</h2>
-          <p className="mt-0.5 text-muted-foreground text-sm">{description}</p>
-        </div>
-        {total && <span className="shrink-0 rounded-full bg-muted px-3 py-1 font-medium text-sm tabular-nums">{total}</span>}
-      </div>
+    <Panel title={title} description={description} className={className} action={total && <span className="shrink-0 rounded-full bg-muted px-3 py-1 font-medium text-sm tabular-nums">{total}</span>}>
       {children}
-    </section>
+    </Panel>
   );
 }
 
@@ -51,7 +45,7 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/dashboard/usa
   const [callsRes, messagesRes] = await Promise.all([
     supabase
       .from("calls")
-      .select("created_at, direction, duration_seconds, cost_paise, agents(name)")
+      .select("created_at, direction, duration_seconds, cost_paise, agents(id, name)")
       .eq("org_id", org.id)
       .gte("created_at", earlier)
       .limit(10000),
@@ -75,7 +69,7 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/dashboard/usa
     <>
       <PageHeader title="Usage & reports" description={`Calls and spend for ${org.name}.`} action={<RangeTabs current={days} />} />
 
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-2 gap-3 max-sm:[&>*:last-child]:col-span-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Calls" value={String(totals.calls)} hint={`Last ${days} days`} icon={PhoneCallIcon} trend={change(totals.calls, before.calls, vs)} />
         <StatCard label="Talk time" value={`${Math.round(totals.minutes)} min`} hint={`Average call ${duration(Math.round(totals.avgSeconds))}`} icon={ClockIcon} trend={change(totals.minutes, before.minutes, vs)} />
         <StatCard label="Call spend" value={rupee(totals.spend)} hint="Charged to your wallet" icon={WalletIcon} trend={change(totals.spend, before.spend, vs, true)} />
@@ -97,12 +91,12 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/dashboard/usa
           <ChartCard title="Spend per day" description="Wallet charges for calls, in rupees." total={rupee(totals.spend)}>
             <SpendChart data={callSeries} />
           </ChartCard>
-          <ChartCard title="By agent" description="Who handled the most talk time.">
+          <ChartCard className="lg:col-span-2" title="By agent" description="Who handled the most talk time.">
             {byAgent.length ? (
-              <ul className="space-y-4">
-                {byAgent.slice(0, 6).map((a) => (
-                  <li key={a.name} className="flex items-center gap-3">
-                    <AgentAvatar seed={a.name} className="size-9" />
+              <ul className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
+                {byAgent.slice(0, 8).map((a) => (
+                  <li key={a.id} className="flex items-center gap-3">
+                    <AgentAvatar seed={a.id} className="size-9" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">
                         <p className="truncate font-medium text-sm">{a.name}</p>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRightIcon, AudioLinesIcon, BotIcon, LanguagesIcon, PhoneIcon, PlusIcon } from "lucide-react";
+import { ArrowUpRightIcon, AudioLinesIcon, BotIcon, LanguagesIcon, PlusIcon } from "lucide-react";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { Page, PageFallback, PageHeader } from "@/components/dashboard/page-header";
@@ -56,7 +56,7 @@ async function AgentList() {
   for (const n of nums ?? []) if (n.agent_id) numberCount.set(n.agent_id, (numberCount.get(n.agent_id) ?? 0) + 1);
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {agents.map((a) => {
         const language = LANGUAGES.find((l) => l.value === a.language)?.label ?? a.language;
         const voice = findVoice(a.tts_provider, a.tts_voice ?? "", a.language)?.label ?? a.tts_voice ?? "Default voice";
@@ -65,7 +65,7 @@ async function AgentList() {
           <li key={a.id} className="min-w-0">
             <Link
               href={`/dashboard/agents/${a.id}`}
-              className="group flex h-full flex-col rounded-2xl border bg-card p-5 shadow-black/[0.03] shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+              className="group flex h-full flex-col rounded-2xl border bg-card p-5 outline-none transition-colors hover:border-primary/30 hover:bg-primary/[0.03] focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="flex items-start gap-3">
                 <AgentAvatar seed={a.id} className="size-12" />
@@ -79,22 +79,18 @@ async function AgentList() {
                 <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
               </div>
 
-              <p className="mt-4 line-clamp-3 flex-1 rounded-xl rounded-tl-sm bg-muted/60 px-3.5 py-2.5 text-[13px] text-foreground/80 leading-5">
-                {spoken(a) || <span className="text-muted-foreground">No greeting set.</span>}
-              </p>
+              {/* The padding sits outside the clamp, or a fourth line shows through it. */}
+              <div className="mt-4 flex-1 rounded-2xl rounded-tl-md bg-muted px-4 py-3">
+                <p className="line-clamp-3 text-foreground/80 text-sm leading-5">{spoken(a) || <span className="text-muted-foreground">No greeting set.</span>}</p>
+              </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1">
                   <LanguagesIcon className="size-3.5 text-muted-foreground" /> {language}
                 </span>
                 <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full border px-2.5 py-1">
-                  <AudioLinesIcon className="size-3.5 shrink-0 text-muted-foreground" /> <span className="truncate">{voice}</span>
+                  <AudioLinesIcon className="size-3.5 shrink-0 text-muted-foreground" /> <span className="truncate capitalize">{voice}</span>
                 </span>
-                {linked > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1">
-                    <PhoneIcon className="size-3.5 text-muted-foreground" /> {linked}
-                  </span>
-                )}
               </div>
             </Link>
           </li>

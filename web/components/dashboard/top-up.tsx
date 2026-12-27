@@ -100,7 +100,7 @@ export function TopUp({ orgId, balancePaise = 0 }: { orgId: string; balancePaise
           <AlertDescription>Payment received. Your balance will update in a moment.</AlertDescription>
         </Alert>
       )}
-      <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {presets.map((p) => (
           <button
             key={p}
@@ -109,11 +109,11 @@ export function TopUp({ orgId, balancePaise = 0 }: { orgId: string; balancePaise
             aria-checked={amount === p}
             onClick={() => setAmount(p)}
             className={cn(
-              "cursor-pointer rounded-xl border px-3 py-3 text-center font-heading font-semibold text-base tabular-nums transition-all",
+              "flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-1.5 text-center font-heading font-semibold text-base tabular-nums transition-all",
               amount === p ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20" : "hover:border-primary/40 hover:bg-muted/50",
             )}
           >
-            {p === suggested && <span className="mb-0.5 block font-body font-medium text-[10px] text-primary uppercase tracking-wide">Suggested</span>}
+            {p === suggested && <span className="block font-medium font-sans text-[11px] text-primary leading-4">Suggested</span>}
             ₹{p.toLocaleString("en-IN")}
           </button>
         ))}
@@ -129,7 +129,7 @@ export function TopUp({ orgId, balancePaise = 0 }: { orgId: string; balancePaise
             aria-label="Other amount in rupees"
             value={presets.includes(amount) ? "" : amount || ""}
             onChange={(e) => setAmount(Number(e.target.value))}
-            className="h-11 w-full min-w-0 bg-transparent font-heading font-semibold text-base tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground"
+            className="h-11 w-full min-w-0 bg-transparent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none font-heading font-semibold text-base tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground"
           />
         </label>
       </div>

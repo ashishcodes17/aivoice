@@ -23,13 +23,14 @@ export function CallsChart({ days }: { days: DayCount[] }) {
             ))}
           </div>
           <div className="relative flex h-40 items-end gap-1.5 sm:gap-2.5">
-            {days.map((d) => (
+            {days.map((d, i) => (
               <div key={d.day} className="group relative flex h-full flex-1 flex-col justify-end">
                 <div
                   className={d.count ? (d.today ? "rounded-t-md bg-primary" : "rounded-t-md bg-primary/55 transition-colors group-hover:bg-primary") : "rounded-t-sm bg-muted"}
                   style={{ height: d.count ? `${Math.max(5, (d.count / top) * 100)}%` : "3px" }}
                 />
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] text-background opacity-0 shadow transition-opacity group-hover:opacity-100">
+                {/* The first and last labels line up with their bar, so they never stick out of the card. */}
+                <span className={`pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] text-background opacity-0 shadow transition-opacity group-hover:opacity-100 ${i < 2 ? "left-0" : i > days.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
                   {d.label}: {d.count} {d.count === 1 ? "call" : "calls"}
                 </span>
               </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { Fragment, startTransition, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircleIcon, BracesIcon, CheckCircle2Icon, CircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, PauseIcon, PencilIcon, Trash2Icon, PlayIcon, EllipsisIcon, LanguagesIcon, PhoneIcon, PlusIcon, SettingsIcon, TypeIcon, WrenchIcon, XIcon, type LucideIcon } from "lucide-react";
+import { Segmented } from "@/components/dashboard/segmented";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { bodyLines, joinSections, parseSections, type Section } from "@/lib/prompt-sections";
 import { saveAgent, type ActionState } from "@/app/dashboard/actions";
@@ -103,20 +104,7 @@ function VoicePicker({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div role="tablist" aria-label="Filter by voice" className="flex gap-1 rounded-full bg-muted p-1">
-          {GENDERS.map((g) => (
-            <button
-              key={g.value}
-              type="button"
-              role="tab"
-              aria-selected={gender === g.value}
-              onClick={() => setGender(g.value)}
-              className={cn("cursor-pointer rounded-full px-3 py-1 text-sm transition-colors", gender === g.value ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
-            >
-              {g.label}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Filter by voice" items={GENDERS} value={gender} onChange={setGender} />
         <span className="text-muted-foreground text-xs">{list.length} voices. Press play to listen.</span>
       </div>
       <div className="grid max-h-[28rem] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
@@ -484,11 +472,11 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
               onChange={(e) => setName(e.target.value)}
               placeholder="Agent name"
               aria-label="Agent name"
-              className="min-w-0 flex-1 truncate rounded-md bg-transparent px-1.5 py-1 font-medium text-sm outline-none placeholder:text-muted-foreground hover:bg-muted/50 focus:bg-background focus:ring-4 focus:ring-primary/15 sm:w-56 sm:flex-none"
+              className="min-w-0 flex-1 truncate rounded-md bg-transparent px-1.5 py-1 font-medium text-sm outline-none placeholder:text-muted-foreground hover:bg-muted/50 focus:bg-background focus:ring-4 focus:ring-primary/15 sm:max-w-56"
             />
-            <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground text-xs sm:inline">{!agent ? "Draft" : linkedNumbers ? `Live on ${linkedNumbers} number${linkedNumbers === 1 ? "" : "s"}` : "Not connected"}</span>
+            <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground text-xs lg:inline">{!agent ? "Draft" : linkedNumbers ? `Live on ${linkedNumbers} number${linkedNumbers === 1 ? "" : "s"}` : "Not connected"}</span>
             {dirty && (
-              <span className="mr-1 hidden items-center gap-1.5 text-muted-foreground text-xs md:flex">
+              <span className="mr-1 hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-muted-foreground text-xs lg:flex">
                 <span className="size-1.5 rounded-full bg-warning" /> Unsaved changes
               </span>
             )}
@@ -498,13 +486,12 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
               </span>
             )}
             {agent && (
-              <Button type="button" className="rounded-full bg-foreground text-background hover:bg-foreground/90" aria-label="Test agent" onClick={() => setTestOpen(true)}>
+              <Button type="button" className="border-foreground bg-foreground text-background shadow-none hover:bg-foreground/90" aria-label="Test agent" onClick={() => setTestOpen(true)}>
                 <PhoneIcon /> <span className="hidden sm:inline">Test agent</span>
               </Button>
             )}
             <Button type="submit" form="agent-form" variant={agent ? "outline" : "default"} className="rounded-full" loading={pending}>
-              {agent ? "Save" : "Create agent"}
-              <span className="hidden sm:inline">{agent ? " changes" : ""}</span>
+              <span>{agent ? <>Save<span className="hidden sm:inline"> changes</span></> : <>Create<span className="hidden sm:inline"> agent</span></>}</span>
             </Button>
             {agent && (
               <Button type="button" variant="outline" size="icon" className="rounded-full" aria-label="Delete agent and more options" onClick={() => {
@@ -520,7 +507,7 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
 
 
       <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[12rem_minmax(0,1fr)_20rem]">
-        <nav aria-label="Agent sections" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
+        <nav aria-label="Agent sections" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -553,12 +540,12 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
 
           <div className={cn("max-w-3xl space-y-8", panel("instructions"))}>
             <section className="rounded-2xl border bg-card p-4 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
                 <div>
                   <h2 className="font-heading font-semibold text-lg tracking-tight">Greeting</h2>
                   <p className="mt-0.5 text-muted-foreground text-sm">The first thing the agent says when a call connects.</p>
                 </div>
-                <span className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-muted-foreground text-sm" title="Set the agent's language in Settings">
+                <span className="flex shrink-0 items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-muted-foreground text-sm" title="Set the agent's language in Settings">
                   <LanguagesIcon className="size-4" /> {LANGUAGES.find((l) => l.value === language)?.label ?? "Language"}
                 </span>
               </div>
@@ -577,16 +564,16 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
             </section>
 
             <section>
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
+              <div className="flex items-end justify-between gap-4">
+                <div className="min-w-0">
                   <h2 className="font-heading font-semibold text-lg tracking-tight">Instructions</h2>
                   <p className="mt-0.5 text-muted-foreground text-sm">Who the agent is and how it should handle the call. Click a section to edit.</p>
                 </div>
-                <span className={cn("text-xs tabular-nums", prompt.length > 8000 ? "text-destructive-foreground" : "text-muted-foreground")}>
+                <span className={cn("shrink-0 text-xs tabular-nums", prompt.length > 8000 ? "text-destructive-foreground" : "text-muted-foreground")}>
                   {prompt.length.toLocaleString("en-IN")} / 8,000
                 </span>
               </div>
-              <div className="mt-1 mb-4 h-1 overflow-hidden rounded-full bg-muted">
+              <div className="mt-2 mb-4 h-1 overflow-hidden rounded-full bg-muted">
                 <div className={cn("h-full rounded-full transition-all", prompt.length > 8000 ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.min(100, (prompt.length / 8000) * 100)}%` }} />
               </div>
               <div className="space-y-3">
@@ -836,7 +823,7 @@ export function AgentForm({ agent, template, dangerZone, testNumbers = [], linke
               {used.length ? used.map((n) => <VarChip key={n} name={n} empty={isEmpty(n)} />) : <span className="text-muted-foreground">None yet. Write {"{{name}}"} in your text.</span>}
             </div>
             {missing.length > 0 && (
-              <button type="button" onClick={addMissing} className="mt-3 text-sm text-warning-foreground underline underline-offset-4">
+              <button type="button" onClick={addMissing} className="mt-3 cursor-pointer text-sm text-warning-foreground underline underline-offset-4">
                 Add {missing.length} missing {missing.length === 1 ? "variable" : "variables"}
               </button>
             )}

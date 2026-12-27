@@ -13,7 +13,7 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed">
+    <div className="rounded-2xl border border-dashed">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">

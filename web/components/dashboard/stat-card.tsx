@@ -8,11 +8,11 @@ export type Trend = { percent: number | null; label: string; /** Spend going up 
 export function StatCard({ label, value, hint, href, icon: Icon, trend }: { label: string; value: string; hint?: string; href?: string; icon?: LucideIcon; trend?: Trend }) {
   const up = (trend?.percent ?? 0) >= 0;
   const body = (
-    <div className="group h-full rounded-2xl border bg-card p-4 shadow-black/[0.03] shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:p-5">
+    <div className={cn("h-full rounded-2xl border bg-card p-4 transition-colors sm:p-5", href && "hover:border-primary/30 hover:bg-primary/[0.03]")}>
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-muted-foreground text-sm">{label}</p>
         {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary max-sm:hidden">
             <Icon className="size-4" />
           </span>
         )}
@@ -30,5 +30,5 @@ export function StatCard({ label, value, hint, href, icon: Icon, trend }: { labe
       </div>
     </div>
   );
-  return href ? <Link href={href} className="block h-full">{body}</Link> : body;
+  return href ? <Link href={href} className="block h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{body}</Link> : body;
 }

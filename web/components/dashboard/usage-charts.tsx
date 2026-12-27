@@ -20,8 +20,8 @@ const money = (v: number) => "₹" + v.toLocaleString("en-IN", { maximumFraction
 // Thin marks, recessive grid, no vertical grid lines, axis text in the muted ink.
 const AXIS = { tickLine: false, axisLine: false, tickMargin: 8, className: "text-xs" } as const;
 
-function xAxis(count: number) {
-  return <XAxis dataKey="day" {...AXIS} tickFormatter={shortDate} interval={Math.max(0, Math.ceil(count / 7) - 1)} />;
+function xAxis() {
+  return <XAxis dataKey="day" {...AXIS} tickFormatter={shortDate} interval="equidistantPreserveStart" minTickGap={24} />;
 }
 
 const callsConfig = {
@@ -30,17 +30,19 @@ const callsConfig = {
 } satisfies ChartConfig;
 
 export function CallsChart({ data }: { data: CallDay[] }) {
+  // With 90 bars the gap would cover the bars themselves.
+  const gap = data.length > 31 ? 0 : 2;
   return (
     <ChartContainer config={callsConfig} className="h-60 w-full">
-      <BarChart data={data} margin={{ left: -16, right: 4, top: 8 }} accessibilityLayer>
+      <BarChart data={data} barCategoryGap={data.length > 31 ? 1 : "10%"} margin={{ left: -16, right: 4, top: 8 }} accessibilityLayer>
         <CartesianGrid vertical={false} strokeOpacity={0.5} />
-        {xAxis(data.length)}
+        {xAxis()}
         <YAxis {...AXIS} allowDecimals={false} width={44} />
         <ChartTooltip cursor={{ fillOpacity: 0.06 }} content={<ChartTooltipContent labelFormatter={(_, p) => longDate(p[0].payload.day)} />} />
         <ChartLegend content={<ChartLegendContent />} />
         {/* A 2px gap in the surface colour separates the stacked segments. */}
-        <Bar dataKey="inbound" stackId="c" fill="var(--color-inbound)" stroke="var(--card)" strokeWidth={2} radius={[0, 0, 4, 4]} maxBarSize={28} />
-        <Bar dataKey="outbound" stackId="c" fill="var(--color-outbound)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="inbound" stackId="c" fill="var(--color-inbound)" stroke="var(--card)" strokeWidth={gap} radius={[0, 0, 4, 4]} maxBarSize={28} />
+        <Bar dataKey="outbound" stackId="c" fill="var(--color-outbound)" stroke="var(--card)" strokeWidth={gap} radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>
     </ChartContainer>
   );
@@ -59,7 +61,7 @@ export function SpendChart({ data }: { data: CallDay[] }) {
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} strokeOpacity={0.5} />
-        {xAxis(data.length)}
+        {xAxis()}
         <YAxis {...AXIS} width={52} tickFormatter={(v) => "₹" + v} />
         <ChartTooltip
           cursor={{ strokeOpacity: 0.3 }}
@@ -81,7 +83,7 @@ export function MessagesChart({ data }: { data: MessageDay[] }) {
     <ChartContainer config={messagesConfig} className="h-60 w-full">
       <BarChart data={data} margin={{ left: -16, right: 4, top: 8 }} accessibilityLayer>
         <CartesianGrid vertical={false} strokeOpacity={0.5} />
-        {xAxis(data.length)}
+        {xAxis()}
         <YAxis {...AXIS} allowDecimals={false} width={44} />
         <ChartTooltip cursor={{ fillOpacity: 0.06 }} content={<ChartTooltipContent labelFormatter={(_, p) => longDate(p[0].payload.day)} />} />
         <ChartLegend content={<ChartLegendContent />} />

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRightIcon, BotIcon, FlaskConicalIcon, PhoneIcon, SearchIcon } from "lucide-react";
+import { ArrowUpRightIcon, BotIcon, FlaskConicalIcon, PhoneIcon } from "lucide-react";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { NumberForm } from "@/components/dashboard/number-form";
 import { Page, PageFallback, PageHeader } from "@/components/dashboard/page-header";
+import { SectionTitle } from "@/components/dashboard/panel";
+import { SearchInput } from "@/components/dashboard/segmented";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { DisconnectNumber } from "@/components/dashboard/disconnect-number";
@@ -56,37 +58,26 @@ async function Numbers({ searchParams }: { searchParams: PageProps<"/dashboard/n
     );
   }
 
-  return (
-    <div className="space-y-8">
-      <section className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <FlaskConicalIcon className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 font-medium text-sm">
-            Test number <span className="rounded-full bg-primary/10 px-2 py-0.5 font-normal text-primary text-[11px]">Free to try</span>
-          </p>
-          <p className="mt-0.5 font-heading font-semibold text-lg tabular-nums tracking-tight">{TEST_DID_DISPLAY}</p>
-          <p className="mt-1 max-w-xl text-muted-foreground text-sm">
-            Shared by every account. Open an agent and press Test agent, and it rings your phone from this number. Every account starts with {rupees(TEST_CREDIT_PAISE)} of free credit.
-          </p>
-        </div>
-        <Button variant="outline" render={<Link href="/dashboard/agents" />}>
-          Test an agent
-        </Button>
-      </section>
+  const enabled = purchasesEnabled();
 
+  return (
+    <div className="grid items-start gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-8">
       <section className="space-y-3">
-        <h2 className="font-heading font-semibold text-base tracking-tight">
-          Your numbers <span className="font-normal text-muted-foreground text-sm">· {numbers.length}</span>
-        </h2>
+        <SectionTitle
+          title={
+            <>
+              Your numbers <span className="font-normal text-muted-foreground text-sm">· {numbers.length}</span>
+            </>
+          }
+        />
         {numbers.length ? (
           <ul className="space-y-3">
             {numbers.map((n) => {
               const rented = n.source === "purchased";
               const endsOn = n.renews_at ? dateOnly.format(new Date(n.renews_at)) : "";
               return (
-                <li key={n.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-black/[0.03] shadow-xs sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+                <li key={n.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 md:flex-row md:items-center md:gap-4 sm:p-5">
                   <div className="flex min-w-0 flex-1 items-center gap-3.5">
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <PhoneIcon className="size-5" />
@@ -105,7 +96,7 @@ async function Numbers({ searchParams }: { searchParams: PageProps<"/dashboard/n
                       {isTestDid(n.did_number) && <p className="mt-1 text-warning-foreground text-xs">This is the shared test line, not your own number. You can disconnect it.</p>}
                     </div>
                   </div>
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 md:justify-end">
                     {n.agent_id ? (
                       <Link href={`/dashboard/agents/${n.agent_id}`} className="group flex min-w-0 items-center gap-2.5 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:border-primary/30 hover:bg-primary/5">
                         <AgentAvatar seed={n.agent_id} className="size-7" />
@@ -134,43 +125,63 @@ async function Numbers({ searchParams }: { searchParams: PageProps<"/dashboard/n
             })}
           </ul>
         ) : (
-          <EmptyState icon={PhoneIcon} title="No numbers of your own yet" description="Rent one below, or connect a number you already own. You can test any agent right now with the test number above." />
+          <EmptyState icon={PhoneIcon} title="No numbers of your own yet" description="Rent one below, or connect a number you already own. You can test any agent right now with the test number." />
         )}
       </section>
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-heading font-semibold text-base tracking-tight">Get a number</h2>
-            <p className="mt-0.5 text-muted-foreground text-sm">
-              Mobile numbers, {NUMBER_PRICE_LABEL} a month from your wallet. Your agent answers it straight away.
-            </p>
-          </div>
-          <form className="relative w-full sm:w-64">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="q" defaultValue={q} inputMode="numeric" placeholder="Search digits, e.g. 4040" aria-label="Search numbers" className="h-9 w-full rounded-full border bg-background pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:ring-4 focus:ring-primary/15" />
-          </form>
-        </div>
-        {!purchasesEnabled() && (
-          <p className="rounded-xl border border-dashed px-4 py-3 text-muted-foreground text-sm">Renting numbers opens soon. You can already see what is available.</p>
-        )}
+        <SectionTitle
+          title={
+            <span className="flex flex-wrap items-center gap-2">
+              Get a number {!enabled && <span className="rounded-full bg-muted px-2.5 py-0.5 font-normal text-muted-foreground text-xs tracking-normal">Opens soon</span>}
+            </span>
+          }
+          description={
+            enabled
+              ? `Mobile numbers, ${NUMBER_PRICE_LABEL} a month from your wallet. Your agent answers it straight away.`
+              : `Renting is not open yet. These are the mobile numbers available, at ${NUMBER_PRICE_LABEL} a month.`
+          }
+          action={
+            <form className="w-full sm:w-64">
+              <SearchInput name="q" defaultValue={q} inputMode="numeric" placeholder="Search digits, e.g. 4040" aria-label="Search numbers" />
+            </form>
+          }
+        />
         <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-muted/60" aria-busy />}>
           <Available q={q} agents={agents} />
         </Suspense>
       </section>
 
-      <section className="max-w-xl space-y-3">
-        <h2 className="font-heading font-semibold text-base tracking-tight">Already have a number?</h2>
+      </div>
+
+      <aside className="grid gap-4 md:grid-cols-2 xl:sticky xl:top-20 xl:grid-cols-1">
+        <section className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <FlaskConicalIcon className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-muted-foreground text-sm">Test number</p>
+              <p className="whitespace-nowrap font-heading font-semibold text-lg tabular-nums tracking-tight">{TEST_DID_DISPLAY}</p>
+            </div>
+          </div>
+          <p className="mt-4 text-muted-foreground text-sm">
+            Open an agent and press Test agent. It rings your phone from this shared number. Every account starts with {rupees(TEST_CREDIT_PAISE)} of free credit.
+          </p>
+          <Button variant="outline" className="mt-4 w-full" render={<Link href="/dashboard/agents" />}>
+            Test an agent
+          </Button>
+        </section>
         <NumberForm agents={agents} />
-      </section>
+      </aside>
     </div>
   );
 }
 
 async function Available({ q, agents }: { q: string; agents: { value: string; label: string }[] }) {
   const r = await listAvailableNumbers(q);
-  if (!r.ok) return <p className="rounded-xl border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">Numbers cannot be loaded right now. Please try again in a moment.</p>;
-  if (!r.numbers.length) return <p className="rounded-xl border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">{q ? "No numbers match those digits." : "No numbers are available right now."}</p>;
+  if (!r.ok) return <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">Numbers cannot be loaded right now. Please try again in a moment.</p>;
+  if (!r.numbers.length) return <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">{q ? "No numbers match those digits." : "No numbers are available right now."}</p>;
   const enabled = purchasesEnabled();
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -180,7 +191,7 @@ async function Available({ q, agents }: { q: string; agents: { value: string; la
             <p className="whitespace-nowrap font-heading font-semibold tabular-nums tracking-tight">{formatDid(n.did.length === 10 ? `91${n.did}` : n.did)}</p>
             <p className="text-muted-foreground text-xs">{NUMBER_PRICE_LABEL}/month</p>
           </div>
-          <RentNumber id={n.id} did={n.did} label={formatDid(n.did.length === 10 ? `91${n.did}` : n.did)} agents={agents} enabled={enabled} />
+          {enabled && <RentNumber id={n.id} did={n.did} label={formatDid(n.did.length === 10 ? `91${n.did}` : n.did)} agents={agents} enabled />}
         </li>
       ))}
     </ul>

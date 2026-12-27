@@ -48,10 +48,9 @@ async function Wallet() {
         : { label: "Healthy", pill: "bg-success/10 text-success-foreground", amount: "text-foreground", strip: "", stripIcon: "", message: "", icon: CheckCircle2Icon, action: false };
 
   return (
-    <>
-      <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <section className="rounded-2xl border bg-card shadow-black/[0.03] shadow-xs">
-          <div className="p-5 sm:p-7">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <section className="rounded-2xl border bg-card">
+          <div className="p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <p className="text-muted-foreground text-sm">Available balance</p>
               <span className={`rounded-full px-2.5 py-0.5 font-medium text-xs ${state.pill}`}>{state.label}</span>
@@ -72,13 +71,13 @@ async function Wallet() {
           </div>
 
           <dl className="grid grid-cols-2 divide-x border-t">
-            <div className="px-5 py-4 sm:px-7">
+            <div className="px-4 py-4 sm:px-6">
               <dt className="flex items-center gap-1.5 text-muted-foreground text-xs">
                 <ArrowDownLeftIcon className="size-3.5 text-success-foreground" /> Added, last 30 days
               </dt>
               <dd className="mt-1 truncate font-heading font-semibold text-lg tabular-nums tracking-tight">{rupees(added)}</dd>
             </div>
-            <div className="px-5 py-4 sm:px-7">
+            <div className="px-4 py-4 sm:px-6">
               <dt className="flex items-center gap-1.5 text-muted-foreground text-xs">
                 <ArrowUpRightIcon className="size-3.5" /> Spent, last 30 days
               </dt>
@@ -87,14 +86,13 @@ async function Wallet() {
           </dl>
         </section>
 
-        <section id="add-funds" className="scroll-mt-24 rounded-2xl border bg-card p-5 sm:p-6">
+        <section id="add-funds" className="scroll-mt-24 rounded-2xl border bg-card p-4 sm:p-6 lg:sticky lg:top-20 lg:row-span-2">
           <h2 className="font-heading font-semibold text-lg tracking-tight">Add funds</h2>
           <p className="mt-0.5 mb-5 text-muted-foreground text-sm">Choose an amount. It reaches your wallet within moments.</p>
           <TopUp orgId={org.id} balancePaise={balance} />
         </section>
-      </div>
 
-      <LedgerList entries={entries} />
-    </>
+        <LedgerList entries={entries} />
+      </div>
   );
 }

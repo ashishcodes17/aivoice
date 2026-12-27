@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useMemo, useRef, useState }
 import { AlertCircleIcon, CheckCircle2Icon, CheckIcon, PauseIcon, PlayIcon } from "lucide-react";
 import { setAgentVoice, type ActionState } from "@/app/dashboard/actions";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
+import { Segmented } from "@/components/dashboard/segmented";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,25 +20,6 @@ const GENDERS = [
   { value: "female", label: "Female" },
   { value: "male", label: "Male" },
 ];
-
-function Segmented<T extends string>({ items, value, onChange, label }: { items: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
-  return (
-    <div role="tablist" aria-label={label} className="flex gap-1 rounded-full bg-muted p-1">
-      {items.map((i) => (
-        <button
-          key={i.value}
-          type="button"
-          role="tab"
-          aria-selected={value === i.value}
-          onClick={() => onChange(i.value)}
-          className={cn("cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition-colors", value === i.value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
-        >
-          {i.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function VoiceGallery({ agents }: { agents: AgentOption[] }) {
   const [language, setLanguage] = useState(agents[0]?.language ?? "te-IN");
@@ -86,7 +68,7 @@ export function VoiceGallery({ agents }: { agents: AgentOption[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-14">
         <Segmented
           label="Language"
           items={languageItems}
@@ -138,7 +120,7 @@ export function VoiceGallery({ agents }: { agents: AgentOption[] }) {
         <p className="mt-0.5 max-w-2xl text-muted-foreground text-sm">Every sample is the same greeting at the same volume, in phone quality, so what you hear is what callers hear.</p>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {voices.map((v) => {
           const sample = v.languages[language];
           const id = `${v.provider}:${v.voice}:${language}`;
@@ -146,7 +128,7 @@ export function VoiceGallery({ agents }: { agents: AgentOption[] }) {
           const current = agent?.tts_provider === v.provider && agent?.tts_voice === v.voice;
           const tone = liveliness(sample.pitch_sd);
           return (
-            <li key={id} className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-4 transition-all sm:p-5", current ? "border-primary/50 bg-primary/5" : "hover:border-primary/25 hover:shadow-md", isPlaying && "border-primary/40 shadow-md")}>
+            <li key={id} className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-4 transition-all sm:p-5", current ? "border-primary/50 bg-primary/5" : "hover:border-primary/30", isPlaying && "border-primary/40 ring-4 ring-primary/10")}>
               <div className="flex items-center gap-3.5">
                 <button
                   type="button"
@@ -164,20 +146,14 @@ export function VoiceGallery({ agents }: { agents: AgentOption[] }) {
                     {v.label}
                     {current && <span className="rounded-full bg-primary/10 px-2 py-0.5 font-normal text-primary text-[11px]">In use</span>}
                   </p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-muted-foreground text-xs capitalize">
-                    {v.gender !== "unknown" && <span>{v.gender}</span>}
-                    {tone && (
-                      <span className="normal-case" title="How much the pitch moves. Flat voices sound robotic on a phone.">
-                        · {tone} tone
-                      </span>
-                    )}
-                    <span className="normal-case tabular-nums">· {sample.seconds.toFixed(0)}s</span>
+                  <p className="mt-0.5 text-muted-foreground text-xs first-letter:uppercase" title="Tone is how much the pitch moves. Flat voices sound robotic on a phone.">
+                    {[v.gender !== "unknown" && v.gender, tone && `${tone} tone`, `${sample.seconds.toFixed(0)}s`].filter(Boolean).join(" · ")}
                   </p>
                 </div>
               </div>
-              <Button type="button" variant={current ? "secondary" : "outline"} size="sm" disabled={!agent || pending || current} onClick={() => use(v)}>
+              <Button type="button" className="min-w-0" variant={current ? "secondary" : "outline"} disabled={!agent || pending || current} onClick={() => use(v)}>
                 {current && <CheckIcon />}
-                {current ? "Current voice" : agent ? `Use for ${agent.name}` : "No agent to use it for"}
+                <span className="truncate">{current ? "Current voice" : agent ? `Use for ${agent.name}` : "No agent to use it for"}</span>
               </Button>
             </li>
           );

@@ -37,14 +37,15 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar orgName={org.name} email={user.email ?? ""} balance={rupees(Number(bal?.balance_paise ?? 0))} />
-      <SidebarInset>
+      {/* min-w-0: without it one long line of text makes the whole page scroll sideways. */}
+      <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
           <SidebarTrigger className="-ms-1" />
-          <Separator orientation="vertical" className="me-1 data-[orientation=vertical]:h-4" />
+          <Separator orientation="vertical" className="me-1 h-4 self-center!" />
           <Breadcrumbs />
-          <div id="header-actions" className="ml-auto flex min-w-0 items-center gap-2" />
+          <div id="header-actions" className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2" />
         </header>
-        <div className="flex-1">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -6,6 +6,7 @@ import { GetStarted } from "@/components/dashboard/get-started";
 import { AgentAvatar } from "@/components/dashboard/agent-avatar";
 import { CallsChart, type DayCount } from "@/components/dashboard/calls-chart";
 import { Page, PageFallback } from "@/components/dashboard/page-header";
+import { Panel } from "@/components/dashboard/panel";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES } from "@/lib/languages";
 import { StatCard, type Trend } from "@/components/dashboard/stat-card";
@@ -87,7 +88,7 @@ async function Overview() {
 
   return (
     <>
-      <header className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/12 via-primary/5 to-transparent p-5 sm:p-8">
+      <header className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/12 via-primary/5 to-transparent p-5 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0">
@@ -113,7 +114,7 @@ async function Overview() {
       </header>
 
       {low && (
-        <Link href="/dashboard/wallet" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm transition-colors hover:bg-warning/15">
+        <Link href="/dashboard/wallet" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm transition-colors hover:bg-warning/15">
           <span>
             <span className="font-medium">{balancePaise < 0 ? "Your wallet is overdrawn." : "Your wallet is running low."}</span>{" "}
             <span className="text-muted-foreground">{balancePaise < 0 ? "Test calls are paused until you top up." : "Top up soon to avoid interruptions."}</span>
@@ -138,38 +139,45 @@ async function Overview() {
           { href: "/dashboard/voices", label: "Browse voices", icon: AudioLinesIcon },
           { href: "/dashboard/usage", label: "Usage & reports", icon: BarChart3Icon },
         ].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-primary/5">
+          <Link key={href} href={href} className="group flex items-center gap-2 rounded-full border bg-card px-3 py-2.5 text-[13px] sm:gap-3 sm:px-4 sm:text-sm outline-none transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring">
             <Icon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
             <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
-            <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+            <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 max-sm:hidden" />
           </Link>
         ))}
       </nav>
 
       {onboarding && <GetStarted steps={steps} />}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
-          <section className="rounded-2xl border bg-card p-4 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-heading font-semibold text-base tracking-tight">Calls, last {DAYS} days</h2>
-              <span className="text-muted-foreground text-sm tabular-nums">{lastDays} total</span>
+          <Panel title={`Calls, last ${DAYS} days`} action={<span className="rounded-full bg-muted px-3 py-1 text-muted-foreground text-sm tabular-nums">{lastDays} total</span>}>
+            <div>
+              {lastDays > 0 ? <CallsChart days={days} /> : (
+                <div className="flex flex-col items-center gap-3 rounded-xl bg-muted/40 px-4 py-12 text-center">
+                  <p className="text-muted-foreground text-sm">No calls in this period yet.</p>
+                  {(everCalled.count ?? 0) > 0 && (
+                    <Button variant="outline" size="sm" render={<Link href="/dashboard/calls" />}>
+                      See earlier calls
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
-            <div className="mt-5">
-              {lastDays > 0 ? <CallsChart days={days} /> : <p className="py-10 text-center text-muted-foreground text-sm">No calls in this period yet.</p>}
-            </div>
-          </section>
+          </Panel>
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border bg-card p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading font-semibold text-base tracking-tight">Your agents</h2>
-              <Link href="/dashboard/agents" className="text-muted-foreground text-sm hover:text-foreground">
-                All
+          <Panel
+            className="sm:p-5"
+            title="Your agents"
+            action={
+              <Link href="/dashboard/agents" className="rounded-full text-muted-foreground text-sm leading-7 hover:text-foreground">
+                See all
               </Link>
-            </div>
-            <ul className="mt-3 divide-y">
+            }
+          >
+            <ul className="-mt-2 divide-y">
               {(agentList.data ?? []).map((a) => (
                 <li key={a.id}>
                   <Link href={`/dashboard/agents/${a.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60">
@@ -187,7 +195,7 @@ async function Overview() {
             <Button variant="outline" size="sm" className="mt-3 w-full" render={<Link href="/dashboard/agents/new" />}>
               <PlusIcon /> New agent
             </Button>
-          </section>
+          </Panel>
         </aside>
       </div>
 

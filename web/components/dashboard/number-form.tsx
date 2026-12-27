@@ -30,11 +30,11 @@ export function NumberForm({ agents }: { agents: { value: string; label: string 
         const data = new FormData(e.currentTarget);
         startTransition(() => action(data));
       }}
-      className="space-y-4 rounded-2xl border bg-card p-5"
+      className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5"
     >
       <div>
-        <h2 className="font-heading font-semibold text-base tracking-tight">Connect a number</h2>
-        <p className="mt-0.5 text-muted-foreground text-sm">Choose which agent answers calls to it.</p>
+        <h2 className="font-heading font-semibold text-lg tracking-tight">Connect your own</h2>
+        <p className="mt-0.5 text-muted-foreground text-sm">Already have a number? Choose which agent answers it.</p>
       </div>
       {state.error && (
         <Alert variant="error">

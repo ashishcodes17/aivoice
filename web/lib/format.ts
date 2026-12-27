@@ -1,5 +1,5 @@
 export const rupees = (paise: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100).replace("-", "−");
 
 // Provider costs are fractions of a rupee, so show more precision than a wallet balance.
 export const inr = (value: number) =>
